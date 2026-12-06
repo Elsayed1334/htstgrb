@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>هتستغرب — معلومات مفاجئة وألغاز</title>
+<meta name="description" content="حقائق مدهشة وألغاز شيقة بالعربية">
+<meta name="theme-color" content="#312e81">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="img/icon-192.png">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">هتستغرب 🤯</div>
+</header>
+
+<main>
+  <!-- الرئيسية -->
+  <section id="view-home" class="view active">
+    <div class="card daily">
+      <div class="daily-lbl">✨ معلومة اليوم</div>
+      <div class="daily-txt" id="dailyFact"></div>
+      <div class="daily-cat" id="dailyCat"></div>
+    </div>
+    <button class="menu-b big1" data-go="view-facts">🤯 حقائق مدهشة</button>
+    <button class="menu-b big2" data-go="view-riddles">🧩 جاوب لو تقدر</button>
+    <div class="sec-title">لغز اليوم</div>
+    <div class="card riddle" id="dailyRiddle"></div>
+  </section>
+
+  <!-- الحقائق -->
+  <section id="view-facts" class="view">
+    <div class="chips" id="factCats"></div>
+    <button class="shuffle" id="factShuffle">🎲 معلومة عشوائية</button>
+    <div id="factList"></div>
+  </section>
+
+  <!-- الألغاز -->
+  <section id="view-riddles" class="view">
+    <div class="chips" id="riddleLevels"></div>
+    <button class="shuffle" id="riddleShuffle">🎲 لغز عشوائي</button>
+    <div id="riddleList"></div>
+  </section>
+
+  <!-- المفضلة -->
+  <section id="view-favs" class="view">
+    <div id="favList"></div>
+  </section>
+</main>
+
+<nav class="bottomnav">
+  <button class="bn-btn active" data-v="view-home">الرئيسية</button>
+  <button class="bn-btn" data-v="view-facts">حقائق</button>
+  <button class="bn-btn" data-v="view-riddles">ألغاز</button>
+  <button class="bn-btn" data-v="view-favs">المفضلة</button>
+</nav>
+
+<div id="toast" class="toast" hidden></div>
+<script src="app.js?v=1"></script>
+</body>
+</html>
