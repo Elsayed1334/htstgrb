@@ -8,11 +8,12 @@
 <meta name="theme-color" content="#312e81">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="img/icon-192.png">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <header class="topbar">
   <div class="brand">هتستغرب 🤯</div>
+  <span id="streakBadge" class="streak" hidden></span>
 </header>
 
 <main>
@@ -27,6 +28,7 @@
     <button class="menu-b big2" data-go="view-riddles">🧩 جاوب لو تقدر</button>
     <div class="sec-title">لغز اليوم</div>
     <div class="card riddle" id="dailyRiddle"></div>
+    <button class="notif-btn" id="notifBtn">🔔 فعّل إشعار لغز اليوم</button>
   </section>
 
   <!-- الحقائق -->
@@ -57,6 +59,6 @@
 </nav>
 
 <div id="toast" class="toast" hidden></div>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
