@@ -64,14 +64,14 @@ main{max-width:560px;margin:0 auto;padding:14px}
 .g-no{background:#dc2626;color:#fff}
 .ch-card{text-align:center;padding:24px 16px}
 .ch-title{font-size:22px;font-weight:700;margin-bottom:10px}
-.ch-desc{font-size:14px;line-height:1.9;color:#e0e7ff;margin-bottom:14px}
-.ch-best{font-size:14px;color:#facc15;font-weight:700;margin-bottom:14px}
+.ch-desc{font-size:14px;line-height:1.9;color:#475569;margin-bottom:14px}
+.ch-best{font-size:14px;color:#b45309;font-weight:700;margin-bottom:14px}
 .ch-btn{border:none;border-radius:14px;padding:14px 28px;font-family:inherit;font-size:17px;font-weight:700;cursor:pointer;background:#facc15;color:#312e81}
 .ch-hud{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-weight:700}
 .ch-timer{font-size:20px;color:#b45309}
 .ch-timer.low{color:#f87171;animation:pulse 1s infinite}
 .ch-prog,.ch-score{font-size:14px;color:#4338ca}
 .ch-grade{margin-top:12px}
-.ch-final{font-size:26px;font-weight:700;color:#facc15;margin:10px 0}
+.ch-final{font-size:26px;font-weight:700;color:#b45309;margin:10px 0}
 .ch-msg{font-size:17px;margin-bottom:12px}
 @keyframes pulse{50%{opacity:.4}}
