@@ -75,3 +75,4 @@ main{max-width:560px;margin:0 auto;padding:14px}
 .ch-final{font-size:26px;font-weight:700;color:#b45309;margin:10px 0}
 .ch-msg{font-size:17px;margin-bottom:12px}
 @keyframes pulse{50%{opacity:.4}}
+.review-bar[hidden]{display:none}
