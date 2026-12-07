@@ -218,7 +218,7 @@ async function shareRiddleImage(r){
     const blob=await new Promise(res=>cv.toBlob(res,'image/png'));
     if(!blob)throw 0;
     const file=new File([blob],'htstgrb-riddle.png',{type:'image/png'});
-    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}
+    if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(e){/* المستخدم أغلق نافذة المشاركة */}return}
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='لغز-هتستغرب.png';a.click();
     toast('نزلت الصورة، شاركها أين تحب 🖼️');
   }catch(e){toast('تعذر إنشاء الصورة')}
