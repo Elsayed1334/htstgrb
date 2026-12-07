@@ -1,4 +1,4 @@
-/* هتستغرب — معلومات مفاجئة وألغاز */
+/* هتستغرب — معلومات مفاجئة وألغاز v1.3.0 */
 'use strict';
 const $=s=>document.querySelector(s);
 const $$=s=>[...document.querySelectorAll(s)];
@@ -10,7 +10,9 @@ function esc(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;',
 let FACTS=[],RIDDLES=[];
 let favF=load('ht_fav_f',[]),favR=load('ht_fav_r',[]);
 let selCat='الكل',selLvl='الكل';
-const CATS=['الكل','علوم','كيمياء','فيزياء','رياضيات','تكنولوجيا','طب','جسم الإنسان','طبيعة وحيوان','فضاء','جغرافيا','حضارات وتاريخ','شخصيات تاريخية','اختراعات واكتشافات','أرقام وغرائب'];
+let review=load('ht_review',[]); /* عناصر: {i, due} — ألغاز «كنتش عارفها» ترجع للمراجعة */
+const REVIEW_DAYS=3;
+const CATS=['الكل','علوم','كيمياء','فيزياء','رياضيات','تكنولوجيا','تكنولوجيا حديثة','طب','جسم الإنسان','طبيعة وحيوان','فضاء','جغرافيا','حضارات وتاريخ','غرائب التاريخ المصري والعربي','شخصيات تاريخية','اختراعات واكتشافات','أرقام وغرائب'];
 const LVLS=['الكل','سهل','وسط','صعب'];
 
 async function boot(){
@@ -19,7 +21,18 @@ async function boot(){
     fetch('data/riddles.json').then(r=>r.json())
   ]);
   renderDaily();renderFactCats();renderFacts();renderRiddleLvls();renderRiddles();renderFavs();
-  updateStreak();setupNotif();
+  updateStreak();setupNotif();setupChallenge();
+}
+
+/* القراءة الصوتية 🔊 */
+let speaking=false;
+function speakTxt(t){
+  if(!('speechSynthesis'in window)){toast('القراءة الصوتية غير مدعومة على جهازك');return}
+  if(speechSynthesis.speaking){speechSynthesis.cancel();speaking=false;return}
+  const u=new SpeechSynthesisUtterance(t);
+  u.lang='ar-SA';u.rate=0.95;
+  u.onend=()=>speaking=false;u.onerror=()=>speaking=false;
+  speaking=true;speechSynthesis.speak(u);
 }
 
 /* الرئيسية */
@@ -46,9 +59,11 @@ function factCard(f,i){
   d.innerHTML='<span class="fact-cat">'+esc(f.c)+'</span><div class="fact-txt">'+esc(f.t)+'</div>'+
     '<div class="row-actions">'+
     '<button class="act'+(fav?' faved':'')+'">'+(fav?'⭐':'☆')+'</button>'+
+    '<button class="act">🔊 استمع</button>'+
     '<button class="act">📋 مشاركة</button></div>';
-  const [fv,sh]=d.querySelectorAll('.act');
+  const [fv,sp,sh]=d.querySelectorAll('.act');
   fv.onclick=()=>{favF=fav?favF.filter(x=>x!==i):[...favF,i];save('ht_fav_f',favF);renderFacts();renderFavs();toast(fav?'أُزيلت من المفضلة':'أُضيفت للمفضلة ⭐')};
+  sp.onclick=()=>speakTxt(f.t);
   sh.onclick=()=>share('معلومة هتستغربها 🤯\n\n'+f.t+'\n\n— من تطبيق هتستغرب');
   return d;
 }
@@ -64,7 +79,11 @@ $('#factShuffle').onclick=()=>{
   const w=$('#factList');w.innerHTML='';w.append(factCard(x.f,x.i));
 };
 
-/* الألغاز */
+/* الألغاز + التقييم الذاتي «كنت عارفها؟» */
+function dueReviews(){
+  const now=Date.now();
+  return review.filter(x=>x.due<=now&&RIDDLES[x.i]);
+}
 function renderRiddleLvls(){
   const w=$('#riddleLevels');w.innerHTML='';
   LVLS.forEach(l=>{
@@ -72,6 +91,28 @@ function renderRiddleLvls(){
     b.onclick=()=>{selLvl=l;renderRiddleLvls();renderRiddles()};
     w.append(b);
   });
+  const due=dueReviews().length;
+  const rb=$('#reviewBar');
+  if(rb){
+    if(due>0){rb.hidden=false;rb.textContent='📚 عندك '+due+(due===1?' لغز':' ألغاز')+' للمراجعة — اضغط هنا'}
+    else rb.hidden=true;
+  }
+}
+function gradeRow(i){
+  const g=document.createElement('div');g.className='grade-row';
+  g.innerHTML='<span class="grade-q">كنت عارفها؟ 🤔</span><button class="g-yes">✅ كنت عارفها</button><button class="g-no">❌ كنتش عارفها</button>';
+  const [yb,nb]=g.querySelectorAll('button');
+  yb.onclick=()=>{
+    review=review.filter(x=>x.i!==i);save('ht_review',review);
+    g.remove();toast('برافو عليك 👏');
+  };
+  nb.onclick=()=>{
+    review=review.filter(x=>x.i!==i);
+    review.push({i,due:Date.now()+REVIEW_DAYS*24*60*60*1000});
+    save('ht_review',review);
+    g.remove();toast('اتحفظ للمراجعة، هيرجعلك بعد '+REVIEW_DAYS+' أيام 📚');
+  };
+  return g;
 }
 function riddleCard(r,i,id){
   const d=document.createElement('div');d.className='card riddle';
@@ -79,17 +120,19 @@ function riddleCard(r,i,id){
   const fav=favR.includes(i);
   d.innerHTML='<span class="r-lvl l-'+r.l+'">'+r.l+'</span><div class="r-q">'+esc(r.q)+'</div>';
   const acts=document.createElement('div');acts.className='row-actions';
-  acts.innerHTML='<button class="act'+(fav?' faved':'')+'">'+(fav?'⭐':'☆')+'</button><button class="act">📋 مشاركة</button><button class="act">🖼️ صورة</button>';
+  acts.innerHTML='<button class="act'+(fav?' faved':'')+'">'+(fav?'⭐':'☆')+'</button><button class="act">🔊 استمع</button><button class="act">📋 مشاركة</button><button class="act">🖼️ صورة</button>';
   d.append(acts);
   const btn=document.createElement('button');btn.className='r-show';btn.textContent='👀 عرض الإجابة';
   btn.onclick=()=>{
     btn.remove();
     const a=document.createElement('div');a.className='r-a';a.textContent='💡 '+r.a;
     d.append(a);
+    d.append(gradeRow(i));
   };
   d.append(btn);
-  const [fv,sh,im]=acts.querySelectorAll('.act');
+  const [fv,sp,sh,im]=acts.querySelectorAll('.act');
   im.onclick=()=>shareRiddleImage(r);
+  sp.onclick=()=>speakTxt('اللغز: '+r.q);
   fv.onclick=()=>{favR=fav?favR.filter(x=>x!==i):[...favR,i];save('ht_fav_r',favR);renderRiddles();renderFavs();toast(fav?'أُزيل من المفضلة':'أُضيف للمفضلة ⭐')};
   sh.onclick=()=>share('لغز: جاوب لو تقدر 🧩\n\n'+r.q+'\n\nالإجابة: '+r.a+'\n\n— من تطبيق هتستغرب');
   return d;
@@ -104,6 +147,68 @@ $('#riddleShuffle').onclick=()=>{
   const x=pool[Math.floor(Math.random()*pool.length)];
   const w=$('#riddleList');w.innerHTML='';w.append(riddleCard(x.r,x.i));
 };
+const rbEl=$('#reviewBar');
+if(rbEl)rbEl.onclick=()=>{
+  const due=dueReviews();
+  const w=$('#riddleList');w.innerHTML='';
+  if(!due.length){w.innerHTML='<div class="empty">مفيش ألغاز مستنية مراجعة دلوقتي 🎉</div>';return}
+  due.forEach(x=>w.append(riddleCard(RIDDLES[x.i],x.i)));
+};
+
+/* وضع التحدي ⏱️ — 10 ألغاز في دقيقتين */
+let ch={list:[],pos:0,score:0,timer:null,left:0,revealed:false};
+function setupChallenge(){
+  const best=load('ht_ch_best',0);
+  $('#chBest').textContent=best>0?'🏆 أفضل نتيجة ليك: '+best+' من 10':'لسه ملعبتش التحدي.. جرب دلوقتي!';
+  $('#chStart').onclick=startChallenge;
+  $('#chAgain').onclick=startChallenge;
+  $('#chShow').onclick=()=>{
+    if(ch.revealed)return;ch.revealed=true;
+    $('#chAns').textContent='💡 '+ch.list[ch.pos].a;$('#chAns').hidden=false;
+    $('#chShow').hidden=true;$('#chGrade').hidden=false;
+  };
+  $$('#chGrade button').forEach(b=>b.onclick=()=>{
+    if(b.dataset.ok==='1')ch.score++;
+    ch.pos++;chStep();
+  });
+}
+function startChallenge(){
+  const pool=[...RIDDLES];
+  ch.list=[];
+  while(ch.list.length<10&&pool.length){ch.list.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0])}
+  ch.pos=0;ch.score=0;ch.left=120;
+  $('#chHome').hidden=true;$('#chEnd').hidden=true;$('#chPlay').hidden=false;
+  clearInterval(ch.timer);
+  ch.timer=setInterval(()=>{
+    ch.left--;chClock();
+    if(ch.left<=0)endChallenge();
+  },1000);
+  chClock();chStep();
+}
+function chClock(){
+  const m=Math.floor(ch.left/60),s=ch.left%60;
+  const el=$('#chTimer');
+  el.textContent='⏱️ '+m+':'+(s<10?'0':'')+s;
+  el.classList.toggle('low',ch.left<=20);
+}
+function chStep(){
+  if(ch.pos>=10){endChallenge();return}
+  ch.revealed=false;
+  $('#chProg').textContent='سؤال '+(ch.pos+1)+' من 10';
+  $('#chQ').textContent=ch.list[ch.pos].q;
+  $('#chAns').hidden=true;$('#chGrade').hidden=true;$('#chShow').hidden=false;
+  $('#chScore').textContent='النتيجة: '+ch.score;
+}
+function endChallenge(){
+  clearInterval(ch.timer);
+  $('#chPlay').hidden=true;$('#chEnd').hidden=false;
+  const best=load('ht_ch_best',0);
+  const nb=Math.max(best,ch.score);
+  save('ht_ch_best',nb);
+  $('#chFinal').textContent='نتيجتك: '+ch.score+' من 10';
+  $('#chMsg').textContent=ch.score>=9?'عبقري! 🏆':ch.score>=7?'ممتاز! 🌟':ch.score>=5?'كويس جدًا 👏':ch.score>=3?'محاولة جيدة 💪':'المرة الجاية أحسن إن شاء الله 🙂';
+  $('#chBest2').textContent=nb>best?'🎉 رقم قياسي جديد!':'🏆 أفضل نتيجة: '+nb+' من 10';
+}
 
 /* المفضلة */
 function renderFavs(){

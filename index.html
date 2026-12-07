@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#312e81">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="img/icon-192.png">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <header class="topbar">
@@ -26,6 +26,7 @@
     </div>
     <button class="menu-b big1" data-go="view-facts">🤯 حقائق مدهشة</button>
     <button class="menu-b big2" data-go="view-riddles">🧩 جاوب لو تقدر</button>
+    <button class="menu-b big3" data-go="view-challenge">⏱️ تحدي الدقيقتين</button>
     <div class="sec-title">لغز اليوم</div>
     <div class="card riddle" id="dailyRiddle"></div>
     <button class="notif-btn" id="notifBtn">🔔 فعّل إشعار لغز اليوم</button>
@@ -41,8 +42,43 @@
   <!-- الألغاز -->
   <section id="view-riddles" class="view">
     <div class="chips" id="riddleLevels"></div>
+    <button class="review-bar" id="reviewBar" hidden></button>
     <button class="shuffle" id="riddleShuffle">🎲 لغز عشوائي</button>
     <div id="riddleList"></div>
+  </section>
+
+  <!-- التحدي -->
+  <section id="view-challenge" class="view">
+    <div id="chHome" class="card ch-card">
+      <div class="ch-title">⏱️ تحدي الدقيقتين</div>
+      <p class="ch-desc">10 ألغاز في دقيقتين بس! اقرأ اللغز، فكّر، اعرض الإجابة، وقيّم نفسك بصراحة. كل إجابة صح = نقطة.</p>
+      <div class="ch-best" id="chBest"></div>
+      <button class="ch-btn" id="chStart">🚀 ابدأ التحدي</button>
+    </div>
+    <div id="chPlay" hidden>
+      <div class="ch-hud">
+        <span id="chTimer" class="ch-timer">⏱️ 2:00</span>
+        <span id="chProg" class="ch-prog"></span>
+        <span id="chScore" class="ch-score"></span>
+      </div>
+      <div class="card riddle">
+        <div class="r-q" id="chQ"></div>
+        <div class="r-a" id="chAns" hidden></div>
+      </div>
+      <button class="r-show" id="chShow">👀 عرض الإجابة</button>
+      <div class="grade-row ch-grade" id="chGrade" hidden>
+        <span class="grade-q">كنت عارفها؟ 🤔</span>
+        <button class="g-yes" data-ok="1">✅ كنت عارفها</button>
+        <button class="g-no" data-ok="0">❌ كنتش عارفها</button>
+      </div>
+    </div>
+    <div id="chEnd" class="card ch-card" hidden>
+      <div class="ch-title">انتهى التحدي! 🏁</div>
+      <div class="ch-final" id="chFinal"></div>
+      <div class="ch-msg" id="chMsg"></div>
+      <div class="ch-best" id="chBest2"></div>
+      <button class="ch-btn" id="chAgain">🔁 العب تاني</button>
+    </div>
   </section>
 
   <!-- المفضلة -->
@@ -55,10 +91,11 @@
   <button class="bn-btn active" data-v="view-home">الرئيسية</button>
   <button class="bn-btn" data-v="view-facts">حقائق</button>
   <button class="bn-btn" data-v="view-riddles">ألغاز</button>
+  <button class="bn-btn" data-v="view-challenge">تحدي</button>
   <button class="bn-btn" data-v="view-favs">المفضلة</button>
 </nav>
 
 <div id="toast" class="toast" hidden></div>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
-const CACHE='htstgrb-v3';
+const CACHE='htstgrb-v4';
 const SHELL=[
-  './','./index.html','./style.css?v=3','./app.js?v=3','./manifest.json',
+  './','./index.html','./style.css?v=4','./app.js?v=4','./manifest.json',
   './img/icon-192.png','./img/icon-512.png',
   './fonts/cairo-400.woff2','./fonts/cairo-700.woff2',
   './data/facts.json','./data/riddles.json'
