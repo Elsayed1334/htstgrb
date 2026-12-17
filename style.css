@@ -76,3 +76,19 @@ main{max-width:560px;margin:0 auto;padding:14px}
 .ch-msg{font-size:17px;margin-bottom:12px}
 @keyframes pulse{50%{opacity:.4}}
 .review-bar[hidden]{display:none}
+
+/* --- موبايل: تخطيط حقيقي تحت 640px --- */
+@media (max-width:640px){
+  main{max-width:100%;padding:12px 12px 84px}
+  .topbar{flex-wrap:wrap;gap:8px;padding:10px 12px}
+  .brand{font-size:19px}
+  .fact,.riddle,.card,.ch-card{border-radius:16px;padding:16px 14px}
+  .fact-txt,.daily-txt,.ch-desc{font-size:16px;line-height:1.85}
+  .sec-title{font-size:19px}
+  .chips{gap:8px}
+  .chip,.ch-btn,.g-yes,.g-no,.shuffle,.bn-btn{min-height:44px;min-width:44px}
+  .row-actions{flex-wrap:wrap;gap:10px}
+  .row-actions > *{flex:1 1 46%}
+  .review-bar,.bottomnav{width:100%}
+  .g-yes,.g-no{font-size:16px}
+}
